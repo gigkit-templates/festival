@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% if page.title %}{{ page.title }} — {% endif %}{{ site.data.settings.name }}</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="/apple-touch-icon.png" sizes="180x180" type="image/png" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  {% capture meta_desc %}{% if page.meta_description %}{{ page.meta_description }}{% elsif page.description %}{{ page.description }}{% else %}{{ site.data.settings.name }}{% endif %}{% endcapture %}
+  {% assign meta_desc = meta_desc | strip_html | strip | truncate: 160 %}
+  <meta name="description" content="{{ meta_desc }}" />
+  <link rel="canonical" href="{{ page.url | absolute_url }}" />
+  <meta property="og:type" content="{% if page.start_date %}event{% else %}website{% endif %}" />
+  <meta property="og:site_name" content="{{ site.data.settings.name }}" />
+  <meta property="og:title" content="{% if page.title %}{{ page.title }}{% else %}{{ site.data.settings.name }}{% endif %}" />
+  <meta property="og:description" content="{{ meta_desc }}" />
+  <meta property="og:url" content="{{ page.url | absolute_url }}" />
+  {% if page.image %}<meta property="og:image" content="{{ page.image.og | default: page.image.medium | absolute_url }}" />{% else %}<meta property="og:image" content="{{ '/og-default.png' | absolute_url }}" />{% endif %}
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="{% if page.title %}{{ page.title }}{% else %}{{ site.data.settings.name }}{% endif %}" />
+  <meta name="twitter:description" content="{{ meta_desc }}" />
+  {% if page.image %}<meta name="twitter:image" content="{{ page.image.og | default: page.image.medium | absolute_url }}" />{% endif %}
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <!--
+    STYLE GUIDE — "Fieldday" (Festival). Palette (field flags + bunting in the sun):
+      Sand #fdf3dc (~62%) · Ink #241a10 (type) · Punch #f4511e (primary ~12%)
+      Sun #ffb000 + Teal #159aa6 (secondary pops ~10%).
+    Type: Bricolage Grotesque (chunky characterful display) · Inter (body).
+    Stance: vibrant & playful, poster blocks, rotated "sticker" labels, chunky buttons.
+  -->
+  <style>
+    :root { --sand:#fdf3dc; --sand2:#f7e7c4; --ink:#241a10; --punch:#f4511e; --sun:#ffb000; --teal:#159aa6; --maxw:1220px; }
+    *{box-sizing:border-box;margin:0;padding:0;}
+    html{scroll-behavior:smooth;}
+    body{font-family:"Inter",system-ui,sans-serif;color:var(--ink);background:var(--sand);line-height:1.6;-webkit-font-smoothing:antialiased;}
+    h1,h2,h3,h4{font-family:"Bricolage Grotesque","Inter",sans-serif;font-weight:800;line-height:.98;letter-spacing:-0.02em;}
+    a{color:inherit;} img{display:block;max-width:100%;}
+    .wrap{max-width:var(--maxw);margin:0 auto;padding:0 28px;}
+    .mono{font-size:.72rem;}
+    .eyebrow,.hero-kicker,.card-cat,.news-date,.foot-col h5{font-family:"Inter",sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.06em;font-size:.72rem;color:var(--punch);}
+    .hero-kicker,.card-cat{display:inline-block;background:var(--ink);color:var(--sand);padding:.3rem .7rem;transform:rotate(-2deg);}
+    .site-head{background:var(--sand);border-bottom:3px solid var(--ink);position:sticky;top:0;z-index:50;}
+    .site-head .wrap{display:flex;align-items:center;justify-content:space-between;gap:24px;min-height:76px;}
+    .wordmark{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:1.6rem;letter-spacing:-0.03em;text-decoration:none;color:var(--ink);}
+    .nav{display:flex;align-items:center;gap:24px;}
+    .nav a{font-weight:600;font-size:.84rem;text-decoration:none;color:var(--ink);transition:color .12s;}
+    .nav a:hover{color:var(--punch);}
+    .nav-toggle{display:none;background:none;border:0;font-size:1.6rem;cursor:pointer;color:var(--ink);}
+    .btn{display:inline-flex;align-items:center;gap:.5rem;font-weight:700;font-size:.9rem;text-decoration:none;padding:.8rem 1.5rem;border:3px solid var(--ink);color:var(--ink);background:var(--sand);box-shadow:4px 4px 0 var(--ink);transition:transform .1s,box-shadow .1s;border-radius:40px;}
+    .btn:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--ink);}
+    .btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink);}
+    .btn-primary{background:var(--punch);color:#fff;}
+    .btn-ink{background:var(--ink);color:var(--sand);}
+    .btn-light{background:var(--sun);color:var(--ink);}
+    .section{padding:80px 0;}
+    .section+.section{border-top:3px solid var(--ink);}
+    .section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:36px;flex-wrap:wrap;}
+    .section-head h2{font-size:clamp(2.6rem,6.5vw,5rem);font-weight:800;}
+    .hero{position:relative;background:var(--sun);border-bottom:3px solid var(--ink);overflow:hidden;}
+    .hero-media{position:absolute;inset:0;}
+    .hero-media img{width:100%;height:100%;object-fit:cover;opacity:.9;mix-blend-mode:multiply;}
+    .hero-media::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(255,176,0,.55),transparent 60%);}
+    .hero-inner{position:relative;padding:92px 0 80px;}
+    .hero-kicker{margin-bottom:1.3rem;}
+    .hero h1{font-size:clamp(3rem,10vw,7.5rem);font-weight:800;color:var(--ink);max-width:15ch;}
+    .hero-lead{max-width:46ch;margin-top:1.2rem;font-size:1.18rem;font-weight:500;color:#3a2c18;}
+    .hero-meta{margin-top:1.4rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;font-size:.86rem;color:var(--ink);}
+    .btn-row{margin-top:2rem;display:flex;gap:14px;flex-wrap:wrap;}
+    .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;}
+    .card{background:#fff;color:var(--ink);display:flex;flex-direction:column;border:3px solid var(--ink);box-shadow:5px 5px 0 var(--ink);transition:transform .12s,box-shadow .12s;}
+    .card:hover{transform:translate(-2px,-2px);box-shadow:8px 8px 0 var(--punch);}
+    .card-img{aspect-ratio:4/3;overflow:hidden;border-bottom:3px solid var(--ink);background:var(--sand2);}
+    .card-img img{width:100%;height:100%;object-fit:cover;}
+    .card-noimg{aspect-ratio:4/3;display:grid;place-items:center;border-bottom:3px solid var(--ink);background:var(--teal);color:#fff;font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:3.6rem;}
+    .card:nth-child(3n+2) .card-noimg{background:var(--punch);}
+    .card:nth-child(3n) .card-noimg{background:var(--sun);color:var(--ink);}
+    .card-body{padding:20px;display:flex;flex-direction:column;flex:1;}
+    .card-cat{margin-bottom:.7rem;transform:rotate(-1.5deg);}
+    .card h3{font-size:1.7rem;font-weight:800;}
+    .card h3 a{text-decoration:none;}
+    .card-date{font-weight:700;font-size:.82rem;color:var(--teal);margin:.6rem 0;}
+    .card-desc{font-size:.93rem;color:#5a4d3a;margin-bottom:1.1rem;}
+    .card-foot{margin-top:auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+    .tag{font-weight:700;font-size:.72rem;padding:.2rem .6rem;background:var(--sand2);border:2px solid var(--ink);border-radius:30px;}
+    .news-list{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;}
+    .news-item{display:flex;flex-direction:column;}
+    .news-item .ni-img{aspect-ratio:16/10;overflow:hidden;border:3px solid var(--ink);background:var(--sand2);}
+    .news-item .ni-img img{width:100%;height:100%;object-fit:cover;}
+    .news-item .ni-noimg{aspect-ratio:16/10;display:grid;place-items:center;border:3px solid var(--ink);background:var(--punch);color:#fff;font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:2.8rem;}
+    .news-date{margin:1rem 0 .3rem;color:var(--teal);}
+    .news-item h3{font-size:1.4rem;font-weight:800;}
+    .news-item h3 a{text-decoration:none;}
+    .news-item h3 a:hover{color:var(--punch);}
+    .news-quote{font-size:.93rem;color:#5a4d3a;margin-top:.4rem;}
+    .site-foot{background:var(--ink);color:#d8ccb4;padding:68px 0 32px;border-top:3px solid var(--ink);}
+    .foot-grid{display:grid;grid-template-columns:2fr 1fr 1fr;gap:44px;}
+    .site-foot h4{font-family:"Bricolage Grotesque",sans-serif;color:var(--sand);font-size:2.2rem;font-weight:800;margin-bottom:.6rem;}
+    .site-foot a{color:#d8ccb4;text-decoration:none;}
+    .site-foot a:hover{color:var(--sun);}
+    .foot-col h5{color:var(--sun);margin-bottom:1rem;}
+    .foot-col ul{list-style:none;display:flex;flex-direction:column;gap:.6rem;font-weight:500;font-size:.9rem;}
+    .foot-social{display:flex;gap:16px;margin-top:1.1rem;font-weight:700;font-size:.84rem;}
+    .foot-base{border-top:1px solid #3d3020;margin-top:46px;padding-top:24px;font-size:.82rem;color:#8a7c64;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;}
+    .prose{max-width:66ch;font-size:1.06rem;}
+    .prose p{margin-bottom:1.1rem;}
+    .lede{font-family:"Bricolage Grotesque",sans-serif;font-size:1.4rem;font-weight:600;color:var(--punch);}
+    .intro{max-width:18ch;font-family:"Bricolage Grotesque",sans-serif;font-size:clamp(2.6rem,7vw,4.8rem);line-height:.98;font-weight:800;}
+    @media (max-width:900px){.grid,.news-list{grid-template-columns:repeat(2,1fr);}.foot-grid{grid-template-columns:1fr 1fr;}}
+    @media (max-width:620px){.nav{display:none;}.nav-toggle{display:block;}.grid,.news-list,.foot-grid{grid-template-columns:1fr;}.section{padding:56px 0;}.hero-inner{padding:66px 0 56px;}}
+  </style>
+  {% if site.data.settings.analytics_snippet %}{{ site.data.settings.analytics_snippet }}{% endif %}
+</head>
+<body>
+  <header class="site-head"><div class="wrap">
+    <a class="wordmark" href="/">{{ site.data.settings.name }}</a>
+    <nav class="nav">{% for item in site.data.settings.navigation.primary %}<a href="{{ item.path }}">{{ item.label }}</a>{% endfor %}</nav>
+    <button class="nav-toggle" aria-label="Menu" onclick="var n=document.querySelector('.nav');var o=n.style.display==='flex';n.style.cssText=o?'':'display:flex;flex-direction:column;position:absolute;top:76px;right:28px;background:var(--sand);padding:18px 22px;border:3px solid var(--ink);gap:14px;';">☰</button>
+  </div></header>
+  <main>{{ content }}</main>
+  <footer class="site-foot"><div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <h4>{{ site.data.settings.name }}</h4>
+        {% if site.data.settings.tagline %}<p style="color:#e5d9c0;max-width:34ch;margin-bottom:.6rem">{{ site.data.settings.tagline }}</p>{% endif %}
+        {% if site.data.settings.address %}<p style="font-size:.9rem">{{ site.data.settings.address }}</p>{% endif %}
+        <div class="foot-social">
+          {% if site.data.settings.social.instagram %}<a href="{{ site.data.settings.social.instagram }}" target="_blank" rel="noopener">Instagram</a>{% endif %}
+          {% if site.data.settings.social.facebook %}<a href="{{ site.data.settings.social.facebook }}" target="_blank" rel="noopener">Facebook</a>{% endif %}
+          {% if site.data.settings.social.twitter %}<a href="{{ site.data.settings.social.twitter }}" target="_blank" rel="noopener">X</a>{% endif %}
+        </div>
+      </div>
+      <div class="foot-col"><h5>Line-up</h5><ul>{% for item in site.data.settings.navigation.primary %}<li><a href="{{ item.path }}">{{ item.label }}</a></li>{% endfor %}</ul></div>
+      <div class="foot-col"><h5>Info</h5><ul>
+        {% if site.data.settings.email %}<li><a href="mailto:{{ site.data.settings.email }}">{{ site.data.settings.email }}</a></li>{% endif %}
+        {% if site.data.settings.phone %}<li><a href="tel:{{ site.data.settings.phone }}">{{ site.data.settings.phone }}</a></li>{% endif %}
+        {% if site.data.settings.donate_url %}<li><a href="{{ site.data.settings.donate_url }}">{{ site.data.settings.donate_text | default: "Support us" }}</a></li>{% endif %}
+      </ul></div>
+    </div>
+    <div class="foot-base"><span>&copy; {{ site.time | date: "%Y" }} {{ site.data.settings.name }}</span>{% if site.data.settings.charity_number %}<span>Charity no. {{ site.data.settings.charity_number }}</span>{% endif %}</div>
+  </div></footer>
+</body>
+</html>
